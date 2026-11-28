@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el dispositivo para que funcione sin internet.
 // Al cambiar cualquier archivo, sube el número de VERSION para que se actualice.
-const VERSION = "v9";
+const VERSION = "v10";
 const CACHE = `gaslab-${VERSION}`;
 const FILES = [
   "./",
