@@ -2,7 +2,7 @@
 
 import { ALL_LAWS, LAWS_BY_ID, VDW_TABLE } from "./laws.js";
 import { solve } from "./solver.js";
-import { InputError } from "./validation.js";
+import { InputError, sanitizeNumericText } from "./validation.js";
 import { UNITS_BY_KIND, fmt } from "./units.js";
 import { chartSpec, renderChart } from "./chart.js";
 import { h } from "./dom.js";
@@ -150,7 +150,19 @@ function createField(variable, onEdit, onSubmit) {
     h("div", { class: "field-row" }, input, unitEl),
     hint);
 
-  input.addEventListener("input", () => { api.clearError(); onEdit(variable.key); });
+  // Solo se aceptan números: lo demás (letras, símbolos) se borra al escribir o pegar.
+  const allowNegative = variable.kind === "temperature";
+  input.addEventListener("input", () => {
+    const clean = sanitizeNumericText(input.value, allowNegative);
+    if (clean !== input.value) {
+      const caret = input.selectionStart ?? clean.length;
+      const removed = input.value.length - clean.length;
+      input.value = clean;
+      try { input.setSelectionRange(Math.max(0, caret - removed), Math.max(0, caret - removed)); } catch { /* algunos teclados no lo permiten */ }
+    }
+    api.clearError();
+    onEdit(variable.key);
+  });
   input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); input.blur(); onSubmit(); } });
 
   const api = {

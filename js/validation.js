@@ -9,6 +9,30 @@ export class InputError extends Error {
   }
 }
 
+// Limpia lo que se escribe en un campo numérico: quita letras y símbolos que no
+// sirven. Deja dígitos, un solo separador decimal, notación científica (e) y,
+// si `allowNegative`, un signo menos al inicio (temperaturas en °C o °F).
+export function sanitizeNumericText(text, allowNegative = false) {
+  let out = "";
+  let seenSep = false;
+  let seenExp = false;
+  for (const ch of String(text ?? "")) {
+    const prev = out[out.length - 1];
+    if (ch >= "0" && ch <= "9") {
+      out += ch;
+    } else if ((ch === "." || ch === ",") && !seenSep && !seenExp) {
+      seenSep = true;
+      out += ch;
+    } else if ((ch === "e" || ch === "E") && !seenExp && prev !== undefined && /[\d.,]/.test(prev)) {
+      seenExp = true;
+      out += "e";
+    } else if ((ch === "-" || ch === "+") && (out === "" ? (ch === "+" || allowNegative) : prev === "e")) {
+      out += ch;
+    }
+  }
+  return out;
+}
+
 const NUMBER_RE = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
 
 export function parseNumber(text, label) {
